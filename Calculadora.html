@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>El Alquimista del IVA: La Calculadora Prohibida</title>
+    <style>
+        body { background: #1a1a2e; color: #e94560; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        #game-container { background: #16213e; padding: 20px; border-radius: 15px; box-shadow: 0 0 20px rgba(0,0,0,0.5); text-align: center; width: 350px; border: 2px solid #0f3460; }
+        .screen { background: #0f3460; padding: 15px; border-radius: 10px; margin-bottom: 20px; min-height: 100px; }
+        .item-name { font-weight: bold; color: #4ecca3; font-size: 1.2em; }
+        .price { font-size: 1.5em; color: #fff; margin: 10px 0; }
+        input { width: 80%; padding: 10px; font-size: 1.2em; border-radius: 5px; border: none; text-align: center; background: #e94560; color: white; }
+        button { margin-top: 15px; padding: 10px 20px; background: #4ecca3; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; transition: 0.3s; }
+        button:hover { background: #45b791; }
+        .stats { display: flex; justify-content: space-around; margin-top: 20px; font-size: 0.9em; }
+        .magic-text { font-style: italic; color: #888; font-size: 0.8em; }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <h2>🔮 La Calculadora Mágica</h2>
+        <div class="screen">
+            <div id="item-display">
+                <p class="magic-text">Cargando objeto místico...</p>
+            </div>
+        </div>
+        <p>¿Cuál es el precio con IVA (15%)?</p>
+        <input type="number" id="user-input" placeholder="Total sagrado..." step="0.01">
+        <br>
+        <button onclick="checkAnswer()">Transmutar Valor</button>
+        <div class="stats">
+            <div>Oro Real: <span id="score">0</span></div>
+            <div>Vidas: <span id="lives">3</span></div>
+        </div>
+    </div>
+
+    <script>
+        const items = [
+            { name: "Poción de Maná", price: 100 },
+            { name: "Espada de Hierro", price: 250 },
+            { name: "Escudo de Roble", price: 150 },
+            { name: "Pluma de Fénix", price: 500 },
+            { name: "Anillo Único (Copia)", price: 1000 },
+            { name: "Capa de Invisibilidad", price: 750 }
+        ];
+
+        let currentItem = {};
+        let score = 0;
+        let lives = 3;
+        const taxRate = 0.15; // Cambiado de 0.21 a 0.15
+
+        function nextChallenge() {
+            if (lives <= 0) {
+                alert("¡Has fallado al Rey! Game Over. Puntuación: " + score);
+                location.reload();
+                return;
+            }
+            currentItem = items[Math.floor(Math.random() * items.length)];
+            currentItem.dynamicPrice = currentItem.price + (Math.floor(Math.random() * 50));
+            
+            document.getElementById('item-display').innerHTML = `
+                <div class="item-name">${currentItem.name}</div>
+                <div class="price">Base: ${currentItem.dynamicPrice} monedas</div>
+            `;
+            document.getElementById('user-input').value = "";
+            document.getElementById('user-input').focus();
+        }
+
+        function checkAnswer() {
+            const userValue = parseFloat(document.getElementById('user-input').value);
+            const correctAnswer = currentItem.dynamicPrice * (1 + taxRate);
+
+            if (Math.abs(userValue - correctAnswer) < 0.5) {
+                score += 100;
+                alert("¡Excelente alquimista! El Rey está complacido.");
+            } else {
+                lives--;
+                alert("¡Error! Los guardias te vigilan. El precio correcto era " + correctAnswer.toFixed(2));
+            }
+            
+            document.getElementById('score').innerText = score;
+            document.getElementById('lives').innerText = lives;
+            nextChallenge();
+        }
+
+        nextChallenge();
+    </script>
+</body>
+</html>
